@@ -1,0 +1,7 @@
+DOMAIN-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/SpeedTest.list,SpeedTest,extended-matching,update-interval=21600
+RULE-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/AI.list,AI,no-resolve,extended-matching,update-interval=21600
+RULE-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/Stream.list,Stream,no-resolve,extended-matching,update-interval=21600
+RULE-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/Direct.list,"🌐 Direct",no-resolve,extended-matching,update-interval=21600
+RULE-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/Apple.list,Apple,no-resolve,extended-matching,update-interval=21600
+RULE-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/Microsoft.list,Microsoft,no-resolve,extended-matching,update-interval=21600
+DOMAIN-SET,https://raw.githubusercontent.com/ArronYin/surge-rules/main/rules/Proxy.list,"🔰 Proxy",extended-matching,update-interval=21600
