@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Fetch and validate all sources
         run: python3 build.py
       - name: Publish only verified lists
@@ -30,10 +30,27 @@ jobs:
           set -euo pipefail
           git add -- rules/{AI,Apple,Direct,Microsoft,Proxy,SpeedTest,Stream}.list rules/counts.json
           if git diff --cached --quiet; then
-            echo "No changes" >> "$GITHUB_STEP_SUMMARY"
+            echo "No changes" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh Surge rule sets'
           git push origin HEAD:main
+      - name: Check public subscriptions
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"
+          rev=$(git rev-parse HEAD)
+          for file in rules/{AI,Apple,Direct,Microsoft,Proxy,SpeedTest,Stream}.list; do
+            fetch() {
+              curl -q -fsSL --proto '=https' --proto-redir '=https' --max-time 18 --retry 3 --retry-all-errors "$1"
+            }
+            fetch "$base/$rev/$file" | cmp - "$file"
+            fetch "$base/main/$file" > "$RUNNER_TEMP/public.list"
+            if cmp -s "$RUNNER_TEMP/public.list" "$file"; then
+              echo "Verified main and $rev: $file"
+            else
+              echo "::warning::$file verified at $rev but main may still be cached"
+            fi
+          done
