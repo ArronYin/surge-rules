@@ -1,8 +1,8 @@
 {
-  "domainset/speedtest": 3625,
+  "domainset/speedtest": 3628,
   "ip/ai": 854,
   "ip/apple_services": 10,
-  "ip/china_ip": 3858,
+  "ip/china_ip": 3859,
   "ip/stream": 19,
   "non_ip/ai": 61,
   "non_ip/apple_intelligence": 5,
@@ -10,5 +10,5 @@
   "non_ip/domestic": 933,
   "non_ip/microsoft": 83,
   "non_ip/stream": 338,
-  "proxy": 27106
+  "proxy": 27107
 }
