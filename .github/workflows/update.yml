@@ -1,0 +1,39 @@
+name: Update Surge rules
+on:
+  schedule:
+    - cron: '23 5,11,17,23 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - build.py
+      - .github/workflows/update.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-surge-rules
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Fetch and validate all sources
+        run: python3 build.py
+      - name: Publish only verified lists
+        run: |
+          set -euo pipefail
+          git add -- rules/{AI,Apple,Direct,Microsoft,Proxy,SpeedTest,Stream}.list rules/counts.json
+          if git diff --cached --quiet; then
+            echo "No changes" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh Surge rule sets'
+          git push origin HEAD:main
