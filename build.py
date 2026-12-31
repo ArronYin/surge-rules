@@ -51,7 +51,11 @@ def normalize(key, line):
     require(len(line) < 1024 and line.isascii() and line.isprintable(), key + ": invalid text")
     if key in ("proxy", "domainset/speedtest"):
         host = line.removeprefix(".")
-        require(HOST.fullmatch(host) and "." in host, key + ": invalid domain")
+        # LoyalSoldier also publishes brand TLDs such as .google and .apple.
+        tld = (key == "proxy" and line.startswith(".") and "." not in host
+               and re.fullmatch(r"[a-z][a-z0-9-]{2,62}", host)
+               and host not in {"com", "net", "org", "gov", "edu", "int", "local", "lan"})
+        require(HOST.fullmatch(host) and ("." in host or tld), key + ": invalid domain")
         return line.lower()
     parts = line.split(",")
     kind = parts[0]
