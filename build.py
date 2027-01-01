@@ -22,16 +22,13 @@ SOURCES = {
     "Proxy": {"proxy": 16000},
 }
 DOMAIN_SETS = {"Proxy", "SpeedTest"}
-WEB = ("login.microsoftonline.com", "www.microsoft.com")
-SKIP_MS = "AND,((DOMAIN-KEYWORD,microsoft)," + ",".join(
-    "(NOT,((DOMAIN," + h + ")))" for h in WEB) + ")"
 VIDEO = ("cache.video.iqiyi.com", "apm-misaka.biliapi.net")
 ADD = {
     "AI": ["DOMAIN-SUFFIX,oaiusercontent.com", "DOMAIN-SUFFIX,copilot.microsoft.com",
-           "DOMAIN-SUFFIX,claudeusercontent.com"],
+           "DOMAIN-SUFFIX,copilot.com", "DOMAIN-SUFFIX,claudeusercontent.com"],
     "Stream": ["DOMAIN-SUFFIX,ytimg.com", "DOMAIN-SUFFIX,youtu.be", "DOMAIN,yt3.ggpht.com"],
-    "Direct": ["DOMAIN-SUFFIX,cn"] + ["DOMAIN," + h for h in VIDEO],
-    "Proxy": ["api.github.com", *WEB],
+    "Direct": ["DOMAIN-SUFFIX,cn", "DOMAIN,res.public.onecdn.static.microsoft"] + ["DOMAIN," + h for h in VIDEO],
+    "Proxy": ["api.github.com"],
 }
 DROP = {
     "AI": {"DOMAIN,api.github.com"},
@@ -108,8 +105,6 @@ def combine(name, inputs):
         for row in inputs[key]:
             if row in DROP.get(name, ()):
                 continue
-            if name == "Microsoft" and row == "DOMAIN-KEYWORD,microsoft":
-                row = SKIP_MS
             lines.append(row)
     if name in DOMAIN_SETS:
         unique = set(lines)
@@ -133,23 +128,24 @@ def match(name, lines, host):
             return True
         if t == "DOMAIN-WILDCARD" and fnmatch.fnmatchcase(host, v):
             return True
-        if row == SKIP_MS and "microsoft" in host and host not in WEB:
-            return True
     return False
 
 def validate(groups):
     expected = {
         "SpeedTest": "fast.com www.speedtest.net speed.cloudflare.com",
         "AI": "chatgpt.com files.oaiusercontent.com claude.ai api.anthropic.com "
-              "copilot.microsoft.com apple-relay.apple.com gemini.google.com",
+              "copilot.microsoft.com copilot.com www.copilot.com apple-relay.apple.com gemini.google.com",
         "Stream": "www.netflix.com video.nflxvideo.net www.youtube.com i.ytimg.com "
                   "r1.googlevideo.com www.disneyplus.com intl.iqiyi.com linear.tv.apple.com",
         "Direct": "www.baidu.com example.cn cache.video.iqiyi.com apm-misaka.biliapi.net "
-                  "swcdn.apple.com officecdn.microsoft.com download.windowsupdate.com",
-        "Apple": "www.apple.com icloud.com",
-        "Microsoft": "www.bing.com login.live.com office.com account.microsoft.com",
+                  "swcdn.apple.com officecdn.microsoft.com download.windowsupdate.com "
+                  "officecdnmac.microsoft.com res.public.onecdn.static.microsoft www.icloud.com.cn",
+        "Apple": "www.apple.com icloud.com account.apple.com idmsa.apple.com",
+        "Microsoft": "www.bing.com login.live.com office.com account.microsoft.com "
+                     "login.microsoftonline.com www.microsoft.com www.office.com m365.cloud.microsoft "
+                     "teams.microsoft.com outlook.office.com onedrive.live.com",
         "Proxy": "www.google.com github.com api.github.com raw.githubusercontent.com "
-                 "login.microsoftonline.com www.microsoft.com x.com docker.io",
+                 "x.com docker.io telegram.org t.me",
     }
     for name, hosts in expected.items():
         for h in hosts.split():
