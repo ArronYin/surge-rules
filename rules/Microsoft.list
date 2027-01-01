@@ -84,4 +84,4 @@ DOMAIN-SUFFIX,powershellgallery.com
 DOMAIN-SUFFIX,yammerusercontent.com
 DOMAIN-KEYWORD,1drv
 DOMAIN-KEYWORD,hotmail
-AND,((DOMAIN-KEYWORD,microsoft),(NOT,((DOMAIN,login.microsoftonline.com))),(NOT,((DOMAIN,www.microsoft.com))))
+DOMAIN-KEYWORD,microsoft
