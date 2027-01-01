@@ -23,12 +23,12 @@ Surge 按顺序匹配，先命中的规则生效。组内去重，跨组保留�
 | 顺序 | 策略 | 分流范围 |
 | --- | --- | --- |
 | 1 | [SpeedTest](rules/SpeedTest.list) | 测速优先，包括 fast.com |
-| 2 | [AI](rules/AI.list) | AI 服务、Apple Intelligence、Copilot 及相关地址，优先于 Apple 和 Microsoft |
+| 2 | [AI](rules/AI.list) | AI 服务、Apple Intelligence、Copilot（包括 copilot.microsoft.com 和跳转后的 copilot.com）及相关地址，优先于 Apple 和 Microsoft |
 | 3 | [Stream](rules/Stream.list) | 海外流媒体，含 YouTube 和 Netflix |
-| 4 | [🌐 Direct](rules/Direct.list) | .cn、国内服务、国内下载和中国大陆 IPv4 段。包含两个从 Stream 移出的国内视频主机 |
+| 4 | [🌐 Direct](rules/Direct.list) | .cn、国内服务、国内下载和中国大陆 IPv4 段。包含两个从 Stream 移出的国内视频主机。res.public.onecdn.static.microsoft 整个主机固定走此策略 |
 | 5 | [Apple](rules/Apple.list) | 其余 Apple 服务和 IP |
-| 6 | [Microsoft](rules/Microsoft.list) | 其余 Microsoft 服务 |
-| 7 | [🔰 Proxy](rules/Proxy.list) | 通用海外域名，含 api.github.com、login.microsoftonline.com 和 www.microsoft.com |
+| 6 | [Microsoft](rules/Microsoft.list) | 微软官网、登录、Office 和其余 Microsoft 服务，含 www.microsoft.com 及 login.microsoftonline.com |
+| 7 | [🔰 Proxy](rules/Proxy.list) | 通用海外域名，含 api.github.com、telegram.org 和 t.me |
 
 七行中的 IP 规则使用 `no-resolve`，仅匹配 IP 请求或已有解析结果，不提前触发 DNS。需要按解析结果直连国内地址时，在后面保留 `GEOIP,CN,"🌐 Direct"`。如需对内网地址做二次判断，可在七行后先放允许 DNS 查询的内网 IP 规则，再放 GEOIP 和 FINAL。详见 [Surge 规则集](https://manual.nssurge.com/rules/ruleset.html) 和 [域名规则](https://manual.nssurge.com/rules/domain.html)。
 
